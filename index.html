@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Búsqueda Nombre + Apellidos</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 15px;
+      background-color: #f9f9f9;
+    }
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 10px 0;
+    }
+    .busqueda-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #005fa3;
+    }
+    #lista div {
+      cursor: pointer;
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      background: white;
+    }
+    #lista div:hover {
+      background-color: #f0f0f0;
+    }
+    /* Resultado en tarjetas para móvil */
+    #resultado {
+      margin-top: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ccc;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      table thead {
+    display: none;
+  }
+      tr {
+        margin-bottom: 12px;
+        background: white;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      }
+      td {
+        border: none;
+        padding: 6px 0;
+      }
+      td:before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: block;
+        margin-bottom: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>6ª Tenerife SwimRun 2025</h1>  
+
+<h3>Buscar participante (nombre y apellidos):</h3>
+
+<div class="busqueda-container">
+  <input type="text" id="busqueda" placeholder="Escribe nombre y/o apellidos" />
+  <button id="limpiarBtn">Limpiar</button>
+</div>
+
+<div id="lista" style="max-height: 200px; overflow-y: auto;"></div>
+<hr />
+<div id="resultado"></div>
+
+<script>
+  // Datos embebidos directamente
+  let datos = [
+    {
+  "NOMBRE": "Imobach",
+  "APELLIDOS": "Barrera Reyes",
+  "DOCUMENTO": "43825683B",
+  "DORSAL": 1,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "David",
+  "APELLIDOS": "González Cano",
+  "DOCUMENTO": "78723393M",
+  "DORSAL": 2,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Javier",
+  "APELLIDOS": "Manrique Pérez",
+  "DOCUMENTO": "45440749V",
+  "DORSAL": 3,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Sara",
+  "APELLIDOS": "Ballesteros",
+  "DOCUMENTO": "70077371M",
+  "DORSAL": 4,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Sara Isabel",
+  "APELLIDOS": "Rivero Melián",
+  "DOCUMENTO": "78705051V",
+  "DORSAL": 5,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "FRANCISCO CONRADO",
+  "APELLIDOS": "TRUJILLO SUAREZ",
+  "DOCUMENTO": "45704525Y",
+  "DORSAL": 6,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Irene",
+  "APELLIDOS": "Dorta Suarez",
+  "DOCUMENTO": "78563729F",
+  "DORSAL": 7,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Marena",
+  "APELLIDOS": "Foresti Gómez",
+  "DOCUMENTO": "55368024D",
+  "DORSAL": 8,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ANGEL",
+  "APELLIDOS": "MODREGO",
+  "DOCUMENTO": "03884365x",
+  "DORSAL": 9,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Laurentiu Flavius",
+  "APELLIDOS": "Dobo",
+  "DOCUMENTO": "X7570249Y",
+  "DORSAL": 10,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "JOSÉ LUIS",
+  "APELLIDOS": "GARCÍA ESPINOSA",
+  "DOCUMENTO": "42062962X",
+  "DORSAL": 11,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Manuel",
+  "APELLIDOS": "Garvayo Moreno",
+  "DOCUMENTO": "78615352H",
+  "DORSAL": 12,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Konrad",
+  "APELLIDOS": "Piotrowicz",
+  "DOCUMENTO": "Eu6182164",
+  "DORSAL": 13,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Miriam",
+  "APELLIDOS": "Medina Molina",
+  "DOCUMENTO": "51148717Y",
+  "DORSAL": 14,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ramón",
+  "APELLIDOS": "Oroz Peiró",
+  "DOCUMENTO": "43805046M",
+  "DORSAL": 15,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ernesto",
+  "APELLIDOS": "González Martín",
+  "DOCUMENTO": "43816344X",
+  "DORSAL": 16,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "NICOLA",
+  "APELLIDOS": "WAGSTAFF",
+  "DOCUMENTO": "X8274334s",
+  "DORSAL": 17,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Joaquín Rayco",
+  "APELLIDOS": "Dupuy Hernández",
+  "DOCUMENTO": "78701352K",
+  "DORSAL": 18,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Andrea",
+  "APELLIDOS": "Luis Santana",
+  "DOCUMENTO": "43386914J",
+  "DORSAL": 19,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "CESAR",
+  "APELLIDOS": "RODRIGUEZ ZAMORA",
+  "DOCUMENTO": "43614563P",
+  "DORSAL": 20,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Juan Luis",
+  "APELLIDOS": "Olmedo Guerrero",
+  "DOCUMENTO": "42064785Q",
+  "DORSAL": 21,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "JOSEP MARIA",
+  "APELLIDOS": "GOTSENS ALVAREZ",
+  "DOCUMENTO": "43821844J",
+  "DORSAL": 22,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Fernando",
+  "APELLIDOS": "Fariña Arozena",
+  "DOCUMENTO": "78853002D",
+  "DORSAL": 23,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Eduardo",
+  "APELLIDOS": "Teixeira",
+  "DOCUMENTO": "79157617N",
+  "DORSAL": 24,
+  "TALLA DE CAMISETA": "Femenino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Eva",
+  "APELLIDOS": "Sendin Dahlke",
+  "DOCUMENTO": "00825145C",
+  "DORSAL": 25,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Monica",
+  "APELLIDOS": "Falcon Saez",
+  "DOCUMENTO": "44261179W",
+  "DORSAL": 26,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Adal",
+  "APELLIDOS": "Ramos Garcia",
+  "DOCUMENTO": "78623650J",
+  "DORSAL": 27,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "MARI CARMEN",
+  "APELLIDOS": "FERNANDE",
+  "DOCUMENTO": "34003129K",
+  "DORSAL": 28,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ALBERTO",
+  "APELLIDOS": "LUIS SOCAS",
+  "DOCUMENTO": "78852224J",
+  "DORSAL": 29,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "JOSE CLEMENTE",
+  "APELLIDOS": "DIAZ GOMEZ",
+  "DOCUMENTO": "42077400G",
+  "DORSAL": 30,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ALBA",
+  "APELLIDOS": "LLAMAS",
+  "DOCUMENTO": "78852655F",
+  "DORSAL": 31,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Natalia",
+  "APELLIDOS": "Díaz",
+  "DOCUMENTO": "43378725N",
+  "DORSAL": 32,
+  "TALLA DE CAMISETA": "Femenino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "José Manuel",
+  "APELLIDOS": "Domínguez Sanz",
+  "DOCUMENTO": "09297535S",
+  "DORSAL": 33,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Fran",
+  "APELLIDOS": "Torres",
+  "DOCUMENTO": "54113287Z",
+  "DORSAL": 34,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "SERENA",
+  "APELLIDOS": "SALLUSTI",
+  "DOCUMENTO": "y4443082w",
+  "DORSAL": 35,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Marcelo",
+  "APELLIDOS": "Del Debbio",
+  "DOCUMENTO": "Z1933676W",
+  "DORSAL": 36,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Conrado",
+  "APELLIDOS": "De los Rios González de Chaves",
+  "DOCUMENTO": "78712577E",
+  "DORSAL": 38,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Carlos",
+  "APELLIDOS": "Varela Urberuaga",
+  "DOCUMENTO": "16303017L",
+  "DORSAL": 39,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "MARQUEZ",
+  "APELLIDOS": "Manuela",
+  "DOCUMENTO": "22CC85623",
+  "DORSAL": 40,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Paula",
+  "APELLIDOS": "Pérez Reyes",
+  "DOCUMENTO": "42238487e",
+  "DORSAL": 41,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ALMUDENA",
+  "APELLIDOS": "PRIOR PALACIN",
+  "DOCUMENTO": "16596334V",
+  "DORSAL": 42,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Leandro",
+  "APELLIDOS": "Pérez cedrés",
+  "DOCUMENTO": "54050810M",
+  "DORSAL": 43,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Victor",
+  "APELLIDOS": "González de León",
+  "DOCUMENTO": "78715170q",
+  "DORSAL": 46,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "José Alberto",
+  "APELLIDOS": "González Tejera",
+  "DOCUMENTO": "43785677W",
+  "DORSAL": 47,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "David",
+  "APELLIDOS": "Luis Socas",
+  "DOCUMENTO": "78629492j",
+  "DORSAL": 48,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Omayra",
+  "APELLIDOS": "Martin Ramos",
+  "DOCUMENTO": "45854068A",
+  "DORSAL": 49,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Bogus",
+  "APELLIDOS": "Michalak",
+  "DOCUMENTO": "DBL085433",
+  "DORSAL": 50,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Juan Manuel",
+  "APELLIDOS": "González González",
+  "DOCUMENTO": "54063121B",
+  "DORSAL": 51,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Domingo",
+  "APELLIDOS": "Armas Rodriguez",
+  "DOCUMENTO": "42051764j",
+  "DORSAL": 52,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ignacio Fernando",
+  "APELLIDOS": "Díaz de Aguilar La Calle",
+  "DOCUMENTO": "46148236R",
+  "DORSAL": 53,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Julio",
+  "APELLIDOS": "Hernández zamorano",
+  "DOCUMENTO": "43824217v",
+  "DORSAL": 54,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Alexandra",
+  "APELLIDOS": "Oller Rodríguez",
+  "DOCUMENTO": "79064103Q",
+  "DORSAL": 55,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "SORAYA",
+  "APELLIDOS": "REYES SUÁREZ",
+  "DOCUMENTO": "78710834G",
+  "DORSAL": 57,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Victoria",
+  "APELLIDOS": "De la Torre Olivares",
+  "DOCUMENTO": "01187704F",
+  "DORSAL": 58,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Myriam",
+  "APELLIDOS": "Santana Álamo",
+  "DOCUMENTO": "43664203Z",
+  "DORSAL": 60,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Gabriele",
+  "APELLIDOS": "Matarazzo",
+  "DOCUMENTO": "YB5945774",
+  "DORSAL": 61,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ernesto",
+  "APELLIDOS": "Ancel",
+  "DOCUMENTO": "78697707X",
+  "DORSAL": 62,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ana Isabel",
+  "APELLIDOS": "Tapia Quispe",
+  "DOCUMENTO": "Y1107075F",
+  "DORSAL": 63,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Cristina",
+  "APELLIDOS": "Perez Garcia-Duran",
+  "DOCUMENTO": "78854732z",
+  "DORSAL": 64,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "SERGIO",
+  "APELLIDOS": "CURBELO GUERRA",
+  "DOCUMENTO": "78550128e",
+  "DORSAL": 65,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "ANGELO",
+  "APELLIDOS": "TOFFALORI",
+  "DOCUMENTO": "CA48820WV",
+  "DORSAL": 66,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "AIRAN ELIAS",
+  "APELLIDOS": "SANTOS MEDINA",
+  "DOCUMENTO": "78704588Z",
+  "DORSAL": 67,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Tomasz",
+  "APELLIDOS": "Stepanko",
+  "DOCUMENTO": "CCy237301",
+  "DORSAL": 69,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Padare",
+  "APELLIDOS": "David",
+  "DOCUMENTO": "21CE09548",
+  "DORSAL": 70,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ryan",
+  "APELLIDOS": "Rainey",
+  "DOCUMENTO": 122992508,
+  "DORSAL": 71,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "AARÓN",
+  "APELLIDOS": "MENDEZ MARTÍN",
+  "DOCUMENTO": "45896675Z",
+  "DORSAL": 72,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Virginia",
+  "APELLIDOS": "Pérez del Castillo",
+  "DOCUMENTO": "47230736Y",
+  "DORSAL": 73,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Juan Antonio",
+  "APELLIDOS": "Hernández Coello",
+  "DOCUMENTO": "78691725P",
+  "DORSAL": 74,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Inuntza",
+  "APELLIDOS": "Andikoetxea llona",
+  "DOCUMENTO": "78955569L",
+  "DORSAL": 75,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "VANESSA",
+  "APELLIDOS": "CONCEPCION MARTIN",
+  "DOCUMENTO": "43822339w",
+  "DORSAL": 76,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Ehedei",
+  "APELLIDOS": "Ramos Medina",
+  "DOCUMENTO": "78712728N",
+  "DORSAL": 77,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "AGUSTÍN",
+  "APELLIDOS": "DELATORRE GIL",
+  "DOCUMENTO": "45448612Z",
+  "DORSAL": 78,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Carlos Alberto",
+  "APELLIDOS": "Delgado Lemus",
+  "DOCUMENTO": "54052070T",
+  "DORSAL": 79,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Miguel Ángel",
+  "APELLIDOS": "VILLANUEVA QUINTERO",
+  "DOCUMENTO": "43272761D",
+  "DORSAL": 80,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "JUAN",
+  "APELLIDOS": "DOMINGUEZ SOSA",
+  "DOCUMENTO": "78616546Q",
+  "DORSAL": 81,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Marta",
+  "APELLIDOS": "García Galván",
+  "DOCUMENTO": "78723694F",
+  "DORSAL": 82,
+  "TALLA DE CAMISETA": "Femenino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ÁNGEL MIGUEL",
+  "APELLIDOS": "RODRÍGUEZ ABREU",
+  "DOCUMENTO": "42163682J",
+  "DORSAL": 83,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "M Montse",
+  "APELLIDOS": "Ramirez Gomez",
+  "DOCUMENTO": "44316318x",
+  "DORSAL": 84,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Rafael",
+  "APELLIDOS": "Gutiérrez Morón",
+  "DOCUMENTO": "50624242T",
+  "DORSAL": 85,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Alexander",
+  "APELLIDOS": "Malia",
+  "DOCUMENTO": 141076067,
+  "DORSAL": 87,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Luis Roberto",
+  "APELLIDOS": "Rey González",
+  "DOCUMENTO": "32759159y",
+  "DORSAL": 88,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Juan Antonio",
+  "APELLIDOS": "Barrios Hernández",
+  "DOCUMENTO": "78567543A",
+  "DORSAL": 89,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "William Edwin",
+  "APELLIDOS": "Van Dijk Martín",
+  "DOCUMENTO": "54060436v",
+  "DORSAL": 90,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Kathleen",
+  "APELLIDOS": "De Croock",
+  "DOCUMENTO": 592252340228,
+  "DORSAL": 91,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Adam",
+  "APELLIDOS": "Ogłoblin",
+  "DOCUMENTO": "CGD347623",
+  "DORSAL": 92,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Roberto",
+  "APELLIDOS": "Colaprisca",
+  "DOCUMENTO": "X2474709r",
+  "DORSAL": 94,
+  "TALLA DE CAMISETA": "Masculino XXL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "MANUEL ÁNGEL",
+  "APELLIDOS": "GONZÁLEZ TOLEDO",
+  "DOCUMENTO": "42178321R",
+  "DORSAL": 95,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Domenica",
+  "APELLIDOS": "Cilluffo",
+  "DOCUMENTO": "Y4153262M",
+  "DORSAL": 96,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Judit",
+  "APELLIDOS": "Lopez Leon",
+  "DOCUMENTO": "42418319V",
+  "DORSAL": 97,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "ROBERTO",
+  "APELLIDOS": "HERRERA GALVAN",
+  "DOCUMENTO": "79151139C",
+  "DORSAL": 98,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Noemi",
+  "APELLIDOS": "Moreno Chávez",
+  "DOCUMENTO": "54051252x",
+  "DORSAL": 99,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Alejandra pilar",
+  "APELLIDOS": "Rodríguez hernandez",
+  "DOCUMENTO": "78557834t",
+  "DORSAL": 100,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Raquel E.",
+  "APELLIDOS": "Aguiar Brito",
+  "DOCUMENTO": "44313290h",
+  "DORSAL": 101,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Pedro",
+  "APELLIDOS": "Hornillo Barbero",
+  "DOCUMENTO": "48960923H",
+  "DORSAL": 102,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Alejandro",
+  "APELLIDOS": "García Torres",
+  "DOCUMENTO": "78625944f",
+  "DORSAL": 103,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "A.Esther",
+  "APELLIDOS": "Gordillo Concepción",
+  "DOCUMENTO": "43813972F",
+  "DORSAL": 104,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "David",
+  "APELLIDOS": "González Quirós",
+  "DOCUMENTO": "50110514T",
+  "DORSAL": 105,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Belen",
+  "APELLIDOS": "Diaz Garcia",
+  "DOCUMENTO": "43827787e",
+  "DORSAL": 108,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "PEDRO MANUEL",
+  "APELLIDOS": "TORRES SÁNCHEZ",
+  "DOCUMENTO": "42862674N",
+  "DORSAL": 109,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "maria isabel",
+  "APELLIDOS": "allgaier negrin",
+  "DOCUMENTO": "43373586w",
+  "DORSAL": 110,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Melchor",
+  "APELLIDOS": "Hernández García",
+  "DOCUMENTO": "43372496Q",
+  "DORSAL": 111,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Fabián",
+  "APELLIDOS": "Bethencourt Pérez",
+  "DOCUMENTO": "78614908b",
+  "DORSAL": 112,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Manuel Jose",
+  "APELLIDOS": "Herguedas Hurtado",
+  "DOCUMENTO": "50848280H",
+  "DORSAL": 113,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ALBERTO",
+  "APELLIDOS": "LORENZO MARTIN",
+  "DOCUMENTO": "03882477P",
+  "DORSAL": 114,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "FRANCISCO JAVIER",
+  "APELLIDOS": "MARTÍN PÉREZ",
+  "DOCUMENTO": "78521710D",
+  "DORSAL": 115,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Gustavo",
+  "APELLIDOS": "Gustavo Garcia",
+  "DOCUMENTO": "42184267j",
+  "DORSAL": 116,
+  "TALLA DE CAMISETA": "Femenino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Fatima Encarnacion",
+  "APELLIDOS": "Ramírez Arraiz",
+  "DOCUMENTO": "42795390A",
+  "DORSAL": 117,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Elena",
+  "APELLIDOS": "Quintanilla Ayllón",
+  "DOCUMENTO": "43654859P",
+  "DORSAL": 118,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Álvaro A.",
+  "APELLIDOS": "Rojas García",
+  "DOCUMENTO": "42938310r",
+  "DORSAL": 119,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Luis Alberto",
+  "APELLIDOS": "Pérez Caicedo",
+  "DOCUMENTO": "44732198g",
+  "DORSAL": 120,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "SONIA MAGDALENA",
+  "APELLIDOS": "GONZALEZ PEREZ",
+  "DOCUMENTO": "78701494W",
+  "DORSAL": 121,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Nataliia",
+  "APELLIDOS": "Filatova",
+  "DOCUMENTO": "FG370428",
+  "DORSAL": 122,
+  "TALLA DE CAMISETA": "Femenino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Sandra",
+  "APELLIDOS": "Benavente Velasco",
+  "DOCUMENTO": "43801192S",
+  "DORSAL": 123,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Aythami",
+  "APELLIDOS": "Santana Peña",
+  "DOCUMENTO": "54088365R",
+  "DORSAL": 124,
+  "TALLA DE CAMISETA": "Masculino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Agustín",
+  "APELLIDOS": "Núñez Pérez",
+  "DOCUMENTO": "53114070D",
+  "DORSAL": 125,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Alberto",
+  "APELLIDOS": "Rodríguez Rodríguez",
+  "DOCUMENTO": "78512661E",
+  "DORSAL": 126,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "AIRAM",
+  "APELLIDOS": "PERAZA QUINTERO",
+  "DOCUMENTO": "54049679R",
+  "DORSAL": 127,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Ayram",
+  "APELLIDOS": "Izquierdo Gallardo",
+  "DOCUMENTO": "78701628K",
+  "DORSAL": 128,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Cristobal",
+  "APELLIDOS": "Sánchez Fuented",
+  "DOCUMENTO": "05278262S",
+  "DORSAL": 129,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "CRISTINA",
+  "APELLIDOS": "DEL PAZO FRANCO",
+  "DOCUMENTO": "44300628Y",
+  "DORSAL": 130,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "ELIZABETH",
+  "APELLIDOS": "MONAGAS GONZALEZ",
+  "DOCUMENTO": "55438874L",
+  "DORSAL": 131,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "María del Rosario",
+  "APELLIDOS": "Martín Monagas",
+  "DOCUMENTO": "42915403w",
+  "DORSAL": 132,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Mario Isaac",
+  "APELLIDOS": "Diaz Badra",
+  "DOCUMENTO": "78514027P",
+  "DORSAL": 134,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Alejandro",
+  "APELLIDOS": "Morales Socorro",
+  "DOCUMENTO": "78524820Z",
+  "DORSAL": 135,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Edgar Miguel",
+  "APELLIDOS": "González Quintana",
+  "DOCUMENTO": "49510683D",
+  "DORSAL": 136,
+  "TALLA DE CAMISETA": "Femenino XXL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Guayasen",
+  "APELLIDOS": "González Molina",
+  "DOCUMENTO": "78572922T",
+  "DORSAL": 137,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Juan Francisco",
+  "APELLIDOS": "Ascanio Perez",
+  "DOCUMENTO": "52836286l",
+  "DORSAL": 138,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "CRISTO",
+  "APELLIDOS": "FERNANDEZ PEÑA",
+  "DOCUMENTO": "44312791W",
+  "DORSAL": 139,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Viktors",
+  "APELLIDOS": "Vovrusko",
+  "DOCUMENTO": "X9933762Q",
+  "DORSAL": 140,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "David",
+  "APELLIDOS": "González Pérez",
+  "DOCUMENTO": "43798253C",
+  "DORSAL": 141,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Alicia",
+  "APELLIDOS": "Rodriguez Rivero",
+  "DOCUMENTO": "78679416G",
+  "DORSAL": 142,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "UGO",
+  "APELLIDOS": "FABBRI",
+  "DOCUMENTO": "X3841036J",
+  "DORSAL": 143,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Alexis",
+  "APELLIDOS": "Garcia",
+  "DOCUMENTO": "Y9829007V",
+  "DORSAL": 147,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Francisco",
+  "APELLIDOS": "Valladares herrera",
+  "DOCUMENTO": "78560616E",
+  "DORSAL": 148,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "Rebeca",
+  "APELLIDOS": "Dominguez Ramirez",
+  "DOCUMENTO": "45733353S",
+  "DORSAL": 149,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "JUAN PABLO",
+  "APELLIDOS": "MARTIN HERNANDEZ",
+  "DOCUMENTO": "42019298T",
+  "DORSAL": 150,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Rojo",
+  "TARIFA": "Solo"
+ },
+ {
+  "NOMBRE": "MARCO ANTONIO",
+  "APELLIDOS": "LOPEZ MENTADO",
+  "DOCUMENTO": "45780951A",
+  "DORSAL": 201,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "2PaletosSinPalas",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Alberto",
+  "APELLIDOS": "Cantera González",
+  "DOCUMENTO": "54079296V",
+  "DORSAL": 202,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "2PaletosSinPalas",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "LUIS M.",
+  "APELLIDOS": "RAMIREZ RAMOS",
+  "DOCUMENTO": "45280760Q",
+  "DORSAL": 203,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "AUYANETTEAM",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "DAVID",
+  "APELLIDOS": "REYES SARMIENTO",
+  "DOCUMENTO": "44715271M",
+  "DORSAL": 204,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "AUYANETTEAM",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "ALEJANDRO",
+  "APELLIDOS": "GOMEZ DEL VISO",
+  "DOCUMENTO": "03917205Y",
+  "DORSAL": 205,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Calatos"
+ },
+ {
+  "NOMBRE": "carmen",
+  "APELLIDOS": "menaya fernandez",
+  "DOCUMENTO": "09208290x",
+  "DORSAL": 206,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Calatos"
+ },
+ {
+  "NOMBRE": "Imanol",
+  "APELLIDOS": "Bertière Aguirre",
+  "DOCUMENTO": "49579774P",
+  "DORSAL": 207,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "Franchutes"
+ },
+ {
+  "NOMBRE": "Jules",
+  "APELLIDOS": "Augeraud",
+  "DOCUMENTO": "Z1409326Y",
+  "DORSAL": 209,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "Franchutes"
+ },
+ {
+  "NOMBRE": "CARLOS M.",
+  "APELLIDOS": "GARCÍA GARCÍA",
+  "DOCUMENTO": "43814245g",
+  "DORSAL": 210,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "HERMANOSGARCIA"
+ },
+ {
+  "NOMBRE": "MARÍA MÍRIAM",
+  "APELLIDOS": "GARCÍA GARCÍA",
+  "DOCUMENTO": "43797591w",
+  "DORSAL": 212,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "HERMANOSGARCIA"
+ },
+ {
+  "NOMBRE": "ISABEL",
+  "APELLIDOS": "VALIDO CARRÑO",
+  "DOCUMENTO": "44702332S",
+  "DORSAL": 214,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "IS2",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "ISRAEL",
+  "APELLIDOS": "GARCIA MEDINA",
+  "DOCUMENTO": "44710345R",
+  "DORSAL": 215,
+  "TALLA DE CAMISETA": "Masculino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "IS2",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "Sara",
+  "APELLIDOS": "Álvarez Guanche",
+  "DOCUMENTO": "45729602J",
+  "DORSAL": 216,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Femenino",
+  "NOMBRE DEL EQUIPO": "LasPibas"
+ },
+ {
+  "NOMBRE": "Nina",
+  "APELLIDOS": "Kumar",
+  "DOCUMENTO": "Y6582079E",
+  "DORSAL": 217,
+  "TALLA DE CAMISETA": "Femenino M",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Femenino",
+  "NOMBRE DEL EQUIPO": "LasPibas"
+ },
+ {
+  "NOMBRE": "José Gregorio",
+  "APELLIDOS": "Torres Febles",
+  "DOCUMENTO": "78697931g",
+  "DORSAL": 218,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "Naufragio"
+ },
+ {
+  "NOMBRE": "Javier",
+  "APELLIDOS": "Ortiz Tadeo",
+  "DOCUMENTO": "78521466h",
+  "DORSAL": 219,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "Naufragio"
+ },
+ {
+  "NOMBRE": "Gary",
+  "APELLIDOS": "Reeves",
+  "DOCUMENTO": "C82191856",
+  "DORSAL": 220,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "North Dublin"
+ },
+ {
+  "NOMBRE": "Kevin Prendergast",
+  "APELLIDOS": "Kevin Prendergast",
+  "DOCUMENTO": "Pc6508259",
+  "DORSAL": 221,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Masculino",
+  "NOMBRE DEL EQUIPO": "North Dublin"
+ },
+ {
+  "NOMBRE": "ELENA",
+  "APELLIDOS": "HIDALGO MARTIN",
+  "DOCUMENTO": "11839550R",
+  "DORSAL": 222,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Femenino",
+  "NOMBRE DEL EQUIPO": "paleoswimrunners",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "MONICA",
+  "APELLIDOS": "PATO MUÑOZ",
+  "DOCUMENTO": "06575308E",
+  "DORSAL": 224,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Femenino",
+  "NOMBRE DEL EQUIPO": "paleoswimrunners"
+ },
+ {
+  "NOMBRE": "almudena",
+  "APELLIDOS": "pomar sarasa",
+  "DOCUMENTO": "31736935v",
+  "DORSAL": 225,
+  "TALLA DE CAMISETA": "Masculino XL",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "SURICATOS",
+  "PONCHO": "Si"
+ },
+ {
+  "NOMBRE": "ESAU",
+  "APELLIDOS": "RODRIGUEZ SANCHEZ",
+  "DOCUMENTO": "78548561L",
+  "DORSAL": 226,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "SURICATOS"
+ },
+ {
+  "NOMBRE": "RAMON GUILLERMO",
+  "APELLIDOS": "GARCIA MANRIQUE",
+  "DOCUMENTO": "78700574w",
+  "DORSAL": 227,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Vidiguille"
+ },
+ {
+  "NOMBRE": "África Vidina",
+  "APELLIDOS": "Thadani Fernandez",
+  "DOCUMENTO": "78698450v",
+  "DORSAL": 228,
+  "TALLA DE CAMISETA": "Femenino S",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Vidiguille"
+ },
+ {
+  "NOMBRE": "Mónica Victoria",
+  "APELLIDOS": "López Melián",
+  "DOCUMENTO": "79061268X",
+  "DORSAL": 229,
+  "TALLA DE CAMISETA": "Femenino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Atodomeapunto"
+ },
+ {
+  "NOMBRE": "Jesús",
+  "APELLIDOS": "Rodríguez Ravelo",
+  "DOCUMENTO": "79099607P",
+  "DORSAL": 230,
+  "TALLA DE CAMISETA": "Masculino L",
+  "COLOR DEL GORRO": "Amarillo",
+  "TARIFA": "Team",
+  "CATEGORIA": "Mixto",
+  "NOMBRE DEL EQUIPO": "Atodomeapunto"
+ },
+ {
+  "NOMBRE": "Martina",
+  "APELLIDOS": "Dupuy Esteban",
+  "DOCUMENTO": "79407477T",
+  "DORSAL": 801,
+  "TALLA DE CAMISETA": "Talla 10",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "Amy Elizabeth",
+  "APELLIDOS": "Novillo Barreiro",
+  "DOCUMENTO": "43846937J",
+  "DORSAL": 802,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "ADHARA",
+  "APELLIDOS": "Lorenzo Méndez",
+  "DOCUMENTO": "79449736P",
+  "DORSAL": 803,
+  "TALLA DE CAMISETA": "Talla XS",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "Víctor Hugo",
+  "APELLIDOS": "González Ayala",
+  "DOCUMENTO": "79357753W",
+  "DORSAL": 804,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "isabelle alejandra",
+  "APELLIDOS": "perez garcia",
+  "DOCUMENTO": "54667599a",
+  "DORSAL": 805,
+  "TALLA DE CAMISETA": "Talla 12",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "Aray",
+  "APELLIDOS": "Curbelo Isidoro",
+  "DOCUMENTO": "79256964e",
+  "DORSAL": 806,
+  "TALLA DE CAMISETA": "Talla 10",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "valentina",
+  "APELLIDOS": "perez garcia",
+  "DOCUMENTO": "49945585G",
+  "DORSAL": 807,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "Mario",
+  "APELLIDOS": "Dupuy Esteban",
+  "DOCUMENTO": "79235020C",
+  "DORSAL": 808,
+  "TALLA DE CAMISETA": "Talla 12",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "ADAIA",
+  "APELLIDOS": "DÍAZ RAMOS",
+  "DOCUMENTO": "51776126K",
+  "DORSAL": 809,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "LYDIA",
+  "APELLIDOS": "HERNANDEZ GONZALEZ",
+  "DOCUMENTO": "43845483P",
+  "DORSAL": 810,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "Michelle Alison",
+  "APELLIDOS": "Martin Boulter",
+  "DOCUMENTO": "79407843K",
+  "DORSAL": 811,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "10+13 años"
+ },
+ {
+  "NOMBRE": "pevi",
+  "APELLIDOS": "fernández carrillo",
+  "DOCUMENTO": "79093797V",
+  "DORSAL": 901,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Leire",
+  "APELLIDOS": "Lasso Domínguez",
+  "DOCUMENTO": "42309443T",
+  "DORSAL": 902,
+  "TALLA DE CAMISETA": "Talla XS",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Tomas",
+  "APELLIDOS": "Mederos",
+  "DOCUMENTO": "79098821G",
+  "DORSAL": 903,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Kobi",
+  "APELLIDOS": "Plasencia Castro",
+  "DORSAL": 904,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Rodrigo",
+  "APELLIDOS": "Zamorano Monleón",
+  "DOCUMENTO": "42265670L",
+  "DORSAL": 905,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Keyla",
+  "APELLIDOS": "Hernández Toste",
+  "DOCUMENTO": "43492400k",
+  "DORSAL": 906,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Arwen",
+  "APELLIDOS": "Reina Llamas",
+  "DOCUMENTO": "42266622M",
+  "DORSAL": 907,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Rubén",
+  "APELLIDOS": "Cabrera Trujillo",
+  "DOCUMENTO": "54171642H",
+  "DORSAL": 908,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Diego",
+  "APELLIDOS": "Barreto Rodriguez",
+  "DOCUMENTO": "54949886B",
+  "DORSAL": 909,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Hugo",
+  "APELLIDOS": "Negrin",
+  "DOCUMENTO": "79195796B",
+  "DORSAL": 910,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Sofia",
+  "APELLIDOS": "Betancort Mazorra",
+  "DOCUMENTO": "46253412K",
+  "DORSAL": 911,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Samuel",
+  "APELLIDOS": "Rincón Martínez",
+  "DOCUMENTO": "45178471P",
+  "DORSAL": 912,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "Leire",
+  "APELLIDOS": "Romero Lopez",
+  "DOCUMENTO": "43492115N",
+  "DORSAL": 913,
+  "TALLA DE CAMISETA": "Talla S",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ },
+ {
+  "NOMBRE": "José Antonio",
+  "APELLIDOS": "Herrera Sánchez",
+  "DOCUMENTO": "Y2426739T",
+  "DORSAL": 914,
+  "TALLA DE CAMISETA": "Talla 14",
+  "COLOR DEL GORRO": "Naranja",
+  "TARIFA": "14+17 años"
+ }
+  ];
+
+  // Normaliza el texto para la búsqueda
+  function normalizarTexto(texto) {
+    return (texto || "")
+      .toString()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  // Mostrar lista de resultados
+  function mostrarResultados(resultados) {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    if (resultados.length === 0) {
+      lista.innerHTML = "<div>No se encontraron resultados</div>";
+      return;
+    }
+
+    resultados.forEach(item => {
+      let div = document.createElement("div");
+      div.textContent = `${item.DORSAL || ""} - ${item.NOMBRE || ""} ${item.APELLIDOS || ""}`;
+      div.onclick = function () {
+        mostrarDetalle(item);
+      };
+      lista.appendChild(div);
+    });
+  }
+
+  // Mostrar detalle completo
+  function mostrarDetalle(item) {
+    let resultado = document.getElementById("resultado");
+
+    let filas = `
+      <tr><th>Dorsal</th><td data-label="Dorsal">${item.DORSAL || ""}</td></tr>
+      <tr><th>Nombre</th><td data-label="Nombre">${item.NOMBRE || ""}</td></tr>
+      <tr><th>Apellidos</th><td data-label="Apellidos">${item.APELLIDOS || ""}</td></tr>
+      <tr><th>Documento</th><td data-label="Documento">${item.DOCUMENTO || ""}</td></tr>
+      <tr><th>Tarifa</th><td data-label="Tarifa">${item.TARIFA || ""}</td></tr>
+      <tr><th>Talla de camiseta</th><td data-label="Talla de camiseta">${item["TALLA DE CAMISETA"] || ""}</td></tr>
+      <tr><th>Color del gorro</th><td data-label="Color del gorro">${item["COLOR DEL GORRO"] || ""}</td></tr>
+    `;
+
+    // Solo añadir "Categoria" si tiene valor
+    if (item["CATEGORIA"] && item["CATEGORIA"].trim() !== "") {
+      filas += `<tr><th>Categoria</th><td data-label="Categoria">${item["CATEGORIA"]}</td></tr>`;
+    }
+
+    // Solo añadir "Nombre del equipo" si tiene valor
+    if (item["NOMBRE DEL EQUIPO"] && item["NOMBRE DEL EQUIPO"].trim() !== "") {
+      filas += `<tr><th>Nombre del equipo</th><td data-label="NOMBRE DEL EQUIPO">${item["NOMBRE DEL EQUIPO"]}</td></tr>`;
+    }
+
+// Solo añadir "Poncho" si tiene valor
+    if (item["PONCHO"] && item["PONCHO"].trim() !== "") {
+      filas += `<tr><th>Poncho</th><td data-label="PONCHO">${item["PONCHO"]}</td></tr>`;
+    }
+
+    resultado.innerHTML = `<table>${filas}</table>`;
+
+    // Limpiar la lista cuando se selecciona un participante
+    document.getElementById("lista").innerHTML = "";
+  }
+
+  // Buscar al escribir
+  document.getElementById("busqueda").addEventListener("input", function () {
+    let consulta = normalizarTexto(this.value);
+    let palabras = consulta.split(/\s+/).filter(Boolean);
+
+    let resultados = datos.filter(item => {
+      let nombreCompleto = normalizarTexto((item.NOMBRE || "") + " " + (item.APELLIDOS || ""));
+      return palabras.every(p => nombreCompleto.includes(p));
+    });
+
+    mostrarResultados(resultados);
+  });
+
+  // Botón limpiar
+  document.getElementById("limpiarBtn").addEventListener("click", function () {
+    document.getElementById("busqueda").value = "";
+    document.getElementById("lista").innerHTML = "";
+    document.getElementById("resultado").innerHTML = "";
+  });
+</script>
+
+</body>
+
+</html>
+
+
